@@ -372,8 +372,9 @@ var skippedDirs = map[string]bool{
 }
 
 // scanExtensions are the extensions collected when a directory is walked. Both
-// JSON dialects share .json; SPDX tag-value uses .spdx.
-var scanExtensions = map[string]bool{".json": true, ".spdx": true}
+// JSON dialects share .json, SPDX 3 JSON-LD uses .jsonld, and SPDX tag-value
+// uses .spdx.
+var scanExtensions = map[string]bool{".json": true, ".jsonld": true, ".spdx": true}
 
 // expand turns a list of files and directories into the documents to check.
 // An explicit file argument is kept whatever its extension, so that a SBOM named

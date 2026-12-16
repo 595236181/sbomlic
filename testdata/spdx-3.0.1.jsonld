@@ -1,0 +1,134 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2026-12-17T00:00:00Z",
+      "createdBy": [
+        "https://example.org/Agent/sbomlic"
+      ]
+    },
+    {
+      "type": "SpdxDocument",
+      "spdxId": "https://example.org/Document1",
+      "creationInfo": "_:creationinfo",
+      "profileConformance": [
+        "core",
+        "software",
+        "licensing"
+      ],
+      "rootElements": [
+        "https://example.org/Package1"
+      ]
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://example.org/Package1",
+      "creationInfo": "_:creationinfo",
+      "name": "example-package",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "https://example.org/doc#license-ok",
+      "creationInfo": "_:creationinfo",
+      "simplelicensing_licenseExpression": "Apache-2.0 AND LicenseRef-EULA",
+      "simplelicensing_customIdToUri": [
+        {
+          "type": "DictionaryEntry",
+          "key": "LicenseRef-EULA",
+          "value": "https://example.org/doc#LicenseRef-EULA"
+        }
+      ]
+    },
+    {
+      "type": "expandedlicensing_CustomLicense",
+      "spdxId": "https://example.org/doc#LicenseRef-EULA",
+      "creationInfo": "_:creationinfo",
+      "name": "Example EULA",
+      "simplelicensing_licenseText": "Redistribution is permitted under these terms."
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "https://example.org/doc#license-typo",
+      "creationInfo": "_:creationinfo",
+      "simplelicensing_licenseExpression": "MITT OR Apache-2.0"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "https://example.org/doc#license-undeclared",
+      "creationInfo": "_:creationinfo",
+      "simplelicensing_licenseExpression": "LicenseRef-NeverDeclared AND MIT"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "https://example.org/doc#license-deprecated",
+      "creationInfo": "_:creationinfo",
+      "simplelicensing_licenseExpression": "GPL-2.0+"
+    },
+    {
+      "type": "expandedlicensing_ConjunctiveLicenseSet",
+      "spdxId": "https://example.org/doc#set-and",
+      "creationInfo": "_:creationinfo",
+      "expandedlicensing_member": [
+        "http://spdx.org/licenses/BSD-3-Clause",
+        "http://spdx.org/licenses/MITT",
+        "https://example.org/doc#set-or"
+      ]
+    },
+    {
+      "type": "expandedlicensing_DisjunctiveLicenseSet",
+      "spdxId": "https://example.org/doc#set-or",
+      "creationInfo": "_:creationinfo",
+      "expandedlicensing_member": [
+        "http://spdx.org/licenses/MPL-2.0",
+        "https://example.org/doc#LicenseRef-EULA"
+      ]
+    },
+    {
+      "type": "expandedlicensing_WithAdditionOperator",
+      "spdxId": "https://example.org/doc#with-addition",
+      "creationInfo": "_:creationinfo",
+      "expandedlicensing_subjectAddition": "https://example.org/doc#addition-1",
+      "expandedlicensing_subjectLicense": "http://spdx.org/licenses/GPL-2.0-only"
+    },
+    {
+      "type": "expandedlicensing_CustomLicenseAddition",
+      "spdxId": "https://example.org/doc#addition-1",
+      "creationInfo": "_:creationinfo",
+      "name": "Classpath addition variant",
+      "expandedlicensing_additionText": "Linking exception text."
+    },
+    {
+      "type": "expandedlicensing_OrLaterOperator",
+      "spdxId": "https://example.org/doc#or-later",
+      "creationInfo": "_:creationinfo",
+      "expandedlicensing_subjectLicense": "http://spdx.org/licenses/GPL-2.0"
+    },
+    {
+      "type": "expandedlicensing_DisjunctiveLicenseSet",
+      "spdxId": "https://example.org/doc#set-dangling",
+      "creationInfo": "_:creationinfo",
+      "expandedlicensing_member": [
+        "http://spdx.org/licenses/Apache-2.0",
+        "https://example.org/doc#nowhere"
+      ]
+    },
+    {
+      "type": "expandedlicensing_WithAdditionOperator",
+      "spdxId": "https://example.org/doc#with-real-exception",
+      "creationInfo": "_:creationinfo",
+      "expandedlicensing_subjectLicense": "http://spdx.org/licenses/GPL-2.0-only",
+      "expandedlicensing_subjectAddition": "http://spdx.org/licenses/Classpath-exception-2.0"
+    },
+    {
+      "type": "expandedlicensing_WithAdditionOperator",
+      "spdxId": "https://example.org/doc#with-bad-exception",
+      "creationInfo": "_:creationinfo",
+      "expandedlicensing_subjectLicense": "http://spdx.org/licenses/MIT",
+      "expandedlicensing_subjectAddition": "http://spdx.org/licenses/MIT"
+    }
+  ]
+}

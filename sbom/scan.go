@@ -3,8 +3,7 @@
 //
 // Three dialects are understood: CycloneDX JSON (bomFormat "CycloneDX"), SPDX
 // JSON (a spdxVersion field) and SPDX tag-value (an SPDXVersion line). SPDX 3.0's
-// JSON-LD shape is not yet supported; Scan reports it as unrecognised rather than
-// partially checking it.
+// JSON-LD shape is read through its licensing elements.
 //
 // The traversal is deliberately key-driven rather than schema-driven. Both
 // dialects nest licence information under components, services, metadata and
@@ -53,6 +52,11 @@ const (
 	// KindRef is a CycloneDX external reference (license.ref). Resolving one
 	// means fetching another document, which sbomlic does not attempt.
 	KindRef
+	// KindException is an SPDX exception or licence addition identifier, which
+	// lives on its own list. SPDX 3.0 stores these as URIs under
+	// expandedlicensing_subjectAddition, where the same URL scheme as licences
+	// makes them easy to mistake for one.
+	KindException
 )
 
 // String returns the short name used in machine-readable output.
@@ -64,6 +68,8 @@ func (k Kind) String() string {
 		return "id"
 	case KindName:
 		return "name"
+	case KindException:
+		return "exception"
 	default:
 		return "ref"
 	}
@@ -181,6 +187,18 @@ func (s *scanner) add(path string, kind Kind, value string) {
 	})
 }
 
+// addIssue records a declaration that already carries its findings, which is how
+// structural problems in a document are reported when there is no expression to
+// hand to the validator.
+func (s *scanner) addIssue(path string, kind Kind, value string, issues ...spdx.Issue) {
+	s.findings = append(s.findings, Finding{
+		Path:   path,
+		Kind:   kind,
+		Value:  value,
+		Issues: issues,
+	})
+}
+
 // Scan checks every licence declaration in an SBOM document.
 //
 // The returned error reports that the document could not be read as a supported
@@ -199,6 +217,7 @@ func Scan(data []byte, r spdx.Resolver) (*Report, error) {
 
 	s := &scanner{refs: make(map[string]bool)}
 	rep := &Report{Format: FormatUnknown}
+	res := r
 
 	switch {
 	case isCycloneDX(root):
@@ -215,11 +234,18 @@ func Scan(data []byte, r spdx.Resolver) (*Report, error) {
 		walkJSON(root, "", func(obj map[string]any, path string) {
 			visitSPDX(s, obj, path)
 		})
+	case spdx3Version(root) != "":
+		rep.Format = FormatSPDX
+		rep.SpecVersion = "SPDX-" + spdx3Version(root)
+		s = scanSPDX3(root)
+		// 3.0 documents may define their own licences and additions, so the
+		// declared identifiers extend the resolver before anything is checked.
+		res = customResolver{base: r, refs: s.refs}
 	default:
-		return nil, fmt.Errorf("sbom: unrecognised document: no CycloneDX bomFormat and no SPDX spdxVersion field")
+		return nil, fmt.Errorf("sbom: unrecognised document: no CycloneDX bomFormat, no SPDX spdxVersion field and no SPDX 3 @graph")
 	}
 
-	check(s, r)
+	check(s, res)
 	rep.Findings = s.findings
 	return rep, nil
 }
@@ -256,6 +282,8 @@ func check(s *scanner, r spdx.Resolver) {
 			checkExpression(f, s, r)
 		case KindID:
 			checkID(f, r)
+		case KindException:
+			checkException(f, r)
 		case KindName:
 			if strings.TrimSpace(f.Value) == "" {
 				f.Issues = append(f.Issues, spdx.Issue{
@@ -333,6 +361,29 @@ func checkID(f *Finding, r spdx.Resolver) {
 		return
 	}
 	f.Issues = append(f.Issues, spdx.Validate(n, r)...)
+}
+
+// checkException validates a licence addition against the SPDX Exceptions List
+// rather than the licence list.
+func checkException(f *Finding, r spdx.Resolver) {
+	v := strings.TrimSpace(f.Value)
+	if v == "" {
+		f.Issues = append(f.Issues, spdx.Issue{Severity: spdx.SeverityError, Message: "licence addition is empty"})
+		return
+	}
+	if _, ok := r.Exception(v); ok {
+		return
+	}
+	// A document may define its own addition, which SPDX 3.0 permits.
+	if strings.HasPrefix(v, "LicenseRef-") {
+		if _, ok := r.License(v); ok {
+			return
+		}
+	}
+	f.Issues = append(f.Issues, spdx.Issue{
+		Severity: spdx.SeverityError,
+		Message:  fmt.Sprintf("unknown SPDX exception identifier %q", v),
+	})
 }
 
 // walkJSON visits every object in a decoded document. Object keys are sorted so
