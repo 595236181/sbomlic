@@ -1,0 +1,87 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "example-sbom",
+  "documentNamespace": "https://spdx.org/spdxdocs/example-sbom-1",
+  "creators": [
+    "Tool:sbomlic-testdata-0.1.0"
+  ],
+  "packages": [
+    {
+      "name": "permissive",
+      "SPDXID": "SPDXRef-Package-permissive",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "licenseInfoFromFiles": [
+        "MIT"
+      ]
+    },
+    {
+      "name": "undeclared-reference",
+      "SPDXID": "SPDXRef-Package-undeclared-reference",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "LicenseRef-Proprietary",
+      "licenseDeclared": "NOASSERTION"
+    },
+    {
+      "name": "declared-reference",
+      "SPDXID": "SPDXRef-Package-declared-reference",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "LicenseRef-EULA OR MIT",
+      "licenseDeclared": "LicenseRef-EULA",
+      "hasExtractedLicensingInfos": [
+        {
+          "licenseId": "LicenseRef-EULA",
+          "extractedText": "Redistribution is permitted under the vendor EULA.",
+          "name": "Vendor EULA"
+        }
+      ]
+    },
+    {
+      "name": "deprecated-license",
+      "SPDXID": "SPDXRef-Package-deprecated-license",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "GPL-2.0+",
+      "licenseDeclared": "GPL-2.0"
+    },
+    {
+      "name": "exception-user",
+      "SPDXID": "SPDXRef-Package-exception-user",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "Apache-2.0 WITH LLVM-exception",
+      "licenseDeclared": "GPL-2.0-only WITH Classpath-exception-2.0"
+    }
+  ],
+  "files": [
+    {
+      "fileName": "./src/main.c",
+      "SPDXID": "SPDXRef-File-main",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "0000000000000000000000000000000000000000"
+        }
+      ],
+      "licenseConcluded": "MPL-20",
+      "licenseInfoInFiles": [
+        "MPL-20"
+      ]
+    },
+    {
+      "fileName": "./src/util.c",
+      "SPDXID": "SPDXRef-File-util",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "1111111111111111111111111111111111111111"
+        }
+      ],
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseInfoInFiles": [
+        "BSD-3-Clause"
+      ]
+    }
+  ]
+}

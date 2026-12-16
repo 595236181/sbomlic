@@ -1,0 +1,166 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58928a6a154",
+  "metadata": {
+    "timestamp": "2026-12-01T09:00:00Z",
+    "component": {
+      "bom-ref": "pkg:generic/example-app@1.0.0",
+      "type": "application",
+      "name": "example-app",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:npm/permissive@1.0.0",
+      "type": "library",
+      "name": "permissive",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/typo@1.0.0",
+      "type": "library",
+      "name": "typo",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MITT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/dual@1.0.0",
+      "type": "library",
+      "name": "dual",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause OR GPL-2.0-only"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/expression-in-id@1.0.0",
+      "type": "library",
+      "name": "expression-in-id",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT OR Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/deprecated@1.0.0",
+      "type": "library",
+      "name": "deprecated",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/proprietary@1.0.0",
+      "type": "library",
+      "name": "proprietary",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary EULA v3"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/malformed-expression@1.0.0",
+      "type": "library",
+      "name": "malformed-expression",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "expression": "MIT AND"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/other-placeholder@1.0.0",
+      "type": "library",
+      "name": "other-placeholder",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "OTHER",
+            "name": "Unclassified vendor licence"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:npm/nested@1.0.0",
+      "type": "library",
+      "name": "nested",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ],
+      "components": [
+        {
+          "bom-ref": "pkg:npm/nested-inner@2.0.0",
+          "type": "library",
+          "name": "nested-inner",
+          "version": "2.0.0",
+          "licenses": [
+            {
+              "license": {
+                "id": "Not-A-License"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "bom-ref": "svc:search",
+      "name": "search",
+      "licenses": [
+        {
+          "license": {
+            "ref": "#lic/search-eula"
+          }
+        }
+      ]
+    }
+  ]
+}
