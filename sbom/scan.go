@@ -1,10 +1,10 @@
 // Package sbom locates licence declarations inside SBOM documents and checks
 // them against the SPDX license lists.
 //
-// Two dialects are understood: CycloneDX JSON (bomFormat "CycloneDX") and SPDX
-// JSON (a spdxVersion field). SPDX's tag-value format and SPDX 3.0's JSON-LD
-// shape are not yet supported; Scan reports those as unrecognised rather than
-// guessing.
+// Three dialects are understood: CycloneDX JSON (bomFormat "CycloneDX"), SPDX
+// JSON (a spdxVersion field) and SPDX tag-value (an SPDXVersion line). SPDX 3.0's
+// JSON-LD shape is not yet supported; Scan reports it as unrecognised rather than
+// partially checking it.
 //
 // The traversal is deliberately key-driven rather than schema-driven. Both
 // dialects nest licence information under components, services, metadata and
@@ -168,6 +168,9 @@ type scanner struct {
 	// an error.
 	refs      map[string]bool
 	refsKnown bool
+	// refDeclLabel names the place references are declared in the dialect being
+	// scanned, so the advice matches the format the reader is looking at.
+	refDeclLabel string
 }
 
 func (s *scanner) add(path string, kind Kind, value string) {
@@ -185,6 +188,10 @@ func (s *scanner) add(path string, kind Kind, value string) {
 // knows no identifiers will therefore flag every licence, which is a visible
 // failure rather than a silent pass.
 func Scan(data []byte, r spdx.Resolver) (*Report, error) {
+	if isTagValue(data) {
+		return scanTagValueDocument(data, r)
+	}
+
 	var root map[string]any
 	if err := json.Unmarshal(data, &root); err != nil {
 		return nil, fmt.Errorf("sbom: document is not JSON: %w", err)
@@ -204,6 +211,7 @@ func Scan(data []byte, r spdx.Resolver) (*Report, error) {
 		rep.Format = FormatSPDX
 		rep.SpecVersion = stringAt(root, "spdxVersion")
 		s.refsKnown = true
+		s.refDeclLabel = "hasExtractedLicensingInfos"
 		walkJSON(root, "", func(obj map[string]any, path string) {
 			visitSPDX(s, obj, path)
 		})
@@ -277,10 +285,14 @@ func checkExpression(f *Finding, s *scanner, r spdx.Resolver) {
 	}
 	for _, ref := range spdx.RefIDs(n) {
 		if !s.refs[ref] {
+			label := s.refDeclLabel
+			if label == "" {
+				label = "the document"
+			}
 			f.Issues = append(f.Issues, spdx.Issue{
 				Severity: spdx.SeverityError,
 				Message: fmt.Sprintf(
-					"%s is used in the expression but not declared in hasExtractedLicensingInfos", ref),
+					"%s is used in the expression but not declared in %s", ref, label),
 			})
 		}
 	}

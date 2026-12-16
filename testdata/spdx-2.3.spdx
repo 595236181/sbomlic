@@ -1,0 +1,93 @@
+SPDXVersion: SPDX-2.3
+DataLicense: CC0-1.0
+SPDXID: SPDXRef-DOCUMENT
+DocumentName: sbomlic-tagvalue-example
+DocumentNamespace: https://example.org/sbomlic-tagvalue-1
+Creator: Tool:sbomlic-testdata-0.1.0
+Created: 2026-12-17T00:00:00Z
+LicenseListVersion: 3.29.0
+
+##### Package: permissive
+
+PackageName: permissive
+SPDXID: SPDXRef-Package-permissive
+PackageDownloadLocation: NOASSERTION
+FilesAnalyzed: false
+PackageLicenseConcluded: MIT
+PackageLicenseDeclared: MIT
+PackageCopyrightText: <text>Copyright (c) 2026 Example Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software.
+</text>
+
+##### Package: dual-licensed
+
+PackageName: dual-licensed
+SPDXID: SPDXRef-Package-dual
+PackageDownloadLocation: NOASSERTION
+PackageLicenseConcluded: BSD-3-Clause OR GPL-2.0-only
+PackageLicenseDeclared: BSD-3-Clause
+PackageLicenseInfoFromFiles: BSD-3-Clause
+PackageLicenseInfoFromFiles: MIT
+PackageLicenseInfoFromFiles: Apache-2.0
+PackageCopyrightText: NOASSERTION
+
+##### Package: typo
+
+PackageName: typo
+SPDXID: SPDXRef-Package-typo
+PackageDownloadLocation: NOASSERTION
+PackageLicenseConcluded: MITT
+PackageLicenseDeclared: GPL-2.0
+PackageCopyrightText: NOASSERTION
+
+##### Package: vendor-eula
+
+PackageName: vendor-eula
+SPDXID: SPDXRef-Package-vendor
+PackageDownloadLocation: NOASSERTION
+PackageLicenseConcluded: LicenseRef-EULA OR MIT
+PackageLicenseDeclared: LicenseRef-EULA
+PackageCopyrightText: NOASSERTION
+
+##### Package: missing-ref
+
+PackageName: missing-ref
+SPDXID: SPDXRef-Package-missing
+PackageDownloadLocation: NOASSERTION
+PackageLicenseConcluded: LicenseRef-NeverDeclared
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+
+##### File ./src/main.c
+
+FileName: ./src/main.c
+SPDXID: SPDXRef-File-main
+ChecksumSHA1: 0000000000000000000000000000000000000000
+LicenseConcluded: MPL-20
+LicenseInfoInFile: MPL-20
+FileCopyrightText: NOASSERTION
+
+##### File ./src/util.c
+
+FileName: ./src/util.c
+SPDXID: SPDXRef-File-util
+ChecksumSHA1: 1111111111111111111111111111111111111111
+LicenseConcluded: Apache-2.0 WITH LLVM-exception
+LicenseInfoInFile: Apache-2.0
+FileCopyrightText: <text>Copyright 2026 The Example Authors
+</text>
+
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-permissive
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-dual
+
+ExtractedText: <text>
+# NOTE: the leading hash on this line is literal licence text, not a comment.
+Redistribution and use in source and binary forms are permitted under the
+terms of the vendor end user licence agreement.
+</text>
+LicenseID: LicenseRef-EULA
+ExtractedText: NOASSERTION
+LicenseComment: <text>Representative text for the sbomlic test fixture.
+</text>
