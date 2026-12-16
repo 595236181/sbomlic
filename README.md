@@ -2,7 +2,8 @@
 
 Validate the SPDX licence declarations inside your SBOM.
 
-`sbomlic` reads CycloneDX and SPDX JSON documents, finds every place a licence is
+`sbomlic` reads CycloneDX JSON, SPDX JSON and SPDX tag-value documents, finds
+every place a licence is
 declared, and checks it against the SPDX License List. It answers the question a
 SBOM review actually asks: *are these licence fields real, current, and
 internally consistent?*
@@ -49,13 +50,25 @@ dependencies.
 
 ### Check SBOM documents
 
-Give it files or directories. Directories are searched for `*.json`, skipping
-`.git`, `node_modules`, `vendor`, `dist`, `build` and `target`.
+Give it files or directories. Directories are searched for `*.json` and `*.spdx`,
+skipping `.git`, `node_modules`, `vendor`, `dist`, `build` and `target`.
 
 ```console
 $ sbomlic check ./sboms
 $ sbomlic check --quiet --strict ./dist/bom.json   # only problems, warnings fail
 $ sbomlic check --json ./sboms | jq .documents     # machine-readable
+```
+
+Tag-value documents report by section and tag rather than JSON path:
+
+```console
+$ sbomlic check --quiet testdata/spdx-2.3.spdx
+testdata/spdx-2.3.spdx  spdx SPDX-2.3
+  error    packages[2].PackageLicenseConcluded = MITT
+           error: unknown SPDX license identifier "MITT"
+  error    packages[4].PackageLicenseConcluded = LicenseRef-NeverDeclared
+           error: LicenseRef-NeverDeclared is used in the expression but not declared in a LicenseID tag in an ExtractedText section
+  17 declarations: 12 clean, 0 info, 1 warning, 4 error
 ```
 
 ### Validate a single expression
@@ -171,11 +184,14 @@ Only one of the two may be supplied; the other falls back to the embedded copy.
 Stated plainly, because a linter that hides its blind spots is worse than no
 linter:
 
-- **SPDX tag-value (`.spdx`) is not supported.** Only SPDX JSON is read.
 - **SPDX 3.0 is not supported.** Its JSON-LD shape organises licence data
   differently; sbomlic reports such a document as unrecognised rather than
   partially checking it.
 - **XML CycloneDX is not supported**, only JSON.
+- **Tag-value sections are tracked positionally.** A `PackageLicenseConcluded` is
+  attributed to the nearest preceding `PackageName`, as the specification orders
+  each section. A hand-written file that puts licence tags before their
+  `PackageName` will attribute them to the document rather than to a package.
 - **Schema validation is out of scope.** sbomlic matches on field names rather
   than validating against the CycloneDX or SPDX schemas; use a dedicated
   validator for structural correctness.
@@ -202,7 +218,7 @@ The generated file is committed, so builds and tests never touch the network.
 Several projects parse SPDX expressions or generate SBOMs. sbomlic is
 deliberately smaller than all of them: no dependencies, no network at run time,
 and one job — auditing the licence fields that generation tools leave behind. If
-you need SPDX tag-value, XML, or SBOM generation, this is not that tool.
+you need XML, SPDX 3.0, or SBOM generation, this is not that tool.
 
 ## Contributing
 

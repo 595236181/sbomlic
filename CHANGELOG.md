@@ -16,6 +16,27 @@ command-line tool:
 
 ## [Unreleased]
 
+### Added
+
+- SPDX tag-value (`.spdx`) documents are read. `sbomlic check` now collects
+  `*.spdx` as well as `*.json` when walking a directory.
+- The tokenizer follows the SPDX reference reader in `spdx/tools-golang`:
+  `#` comment lines, blank lines, CRLF / LF / lone-CR endings, splitting only on
+  the first colon, and `<text>…</text>` blocks that may span lines. A `#` inside
+  a text block stays literal, and an unclosed block is an error.
+- Findings in tag-value documents are located by section and tag
+  (`packages[2].PackageLicenseConcluded`) since the format has no JSON path, and
+  the undeclared-reference advice names `LicenseID` rather than
+  `hasExtractedLicensingInfos` when reading `.spdx`.
+- `sbomlic version` now reports the version recorded by `go install module@version`,
+  not just the `-ldflags` stamp, so installed binaries no longer all claim to be
+  "dev".
+
+### Fixed
+
+- `go install github.com/595236181/sbomlic/cmd/sbomlic@v0.1.0` produced a binary
+  that reported `sbomlic dev`.
+
 ## [0.1.0] - 2026-12-17
 
 ### Added
