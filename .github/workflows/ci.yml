@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Static checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "These files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: go vet
+        run: go vet ./...
+
+  test:
+    name: Test (${{ matrix.os }}, go ${{ matrix.go }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        go: [oldstable, stable]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+          check-latest: true
+      - name: Build
+        run: go build ./...
+      - name: Test
+        run: go test ./...
+
+  race:
+    name: Race detector
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - name: Test with -race
+        run: go test -race ./...
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - name: Test
+        run: go test -coverprofile=coverage.out -covermode=atomic ./...
+      - name: Report
+        run: go tool cover -func=coverage.out
+
+  # The embedded SPDX list is generated, so a stale or hand-edited copy has to
+  # fail the build rather than drift silently.
+  list-is-current:
+    name: Embedded SPDX list is generated
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - name: Regenerate
+        run: |
+          version="$(sed -n 's/.*"version": "\([^"]*\)".*/\1/p' spdx/data/list.json | head -1)"
+          echo "embedded list version: $version"
+          base="https://raw.githubusercontent.com/spdx/license-list-data/v${version}"
+          go run ./cmd/genlist \
+            -licenses  "${base}/json/licenses.json" \
+            -exceptions "${base}/json/exceptions.json" \
+            -out spdx/data/list.json
+      - name: Diff
+        run: |
+          if ! git diff --quiet -- spdx/data/list.json; then
+            echo "spdx/data/list.json does not match the upstream data it claims to come from."
+            echo "Run 'make update-list' and commit the result."
+            git diff -- spdx/data/list.json
+            exit 1
+          fi

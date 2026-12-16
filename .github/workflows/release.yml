@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build binaries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - name: Test before publishing
+        run: go test ./...
+
+      - name: Build
+        run: make dist
+
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum sbomlic-* > checksums.txt
+          cat checksums.txt
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*
+          generate_release_notes: true
+
+  # Keeps the Go module proxy honest: a tag that will not resolve under its own
+  # module path is a broken release regardless of the attached binaries.
+  verify-module:
+    name: Module resolves
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Fetch the tagged module
+        run: go mod download -x github.com/595236181/sbomlic@${{ github.ref_name }}
