@@ -20,14 +20,33 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 
 	"github.com/595236181/sbomlic/sbom"
 	"github.com/595236181/sbomlic/spdx"
 )
 
-// version is stamped at build time by the Makefile and the release workflow.
+// version is the build-time stamp from -ldflags. It stays "dev" for plain
+// go build and go install, which do not pass ldflags.
 var version = "dev"
+
+// reportVersion returns the version to print.
+//
+// go install module@v1.2.3 records the resolved version in the binary's build
+// info without needing ldflags, so preferring the stamp and falling back to that
+// makes both the release archives and a plain go install report the truth.
+func reportVersion() string {
+	if version != "dev" {
+		return version
+	}
+	if bi, ok := debug.ReadBuildInfo(); ok {
+		if v := bi.Main.Version; v != "" && v != "(devel)" {
+			return v
+		}
+	}
+	return version
+}
 
 const (
 	exitOK    = 0
@@ -61,7 +80,7 @@ func run(s stream, args []string) int {
 	case "list":
 		return cmdList(s)
 	case "version", "--version", "-V":
-		fmt.Fprintln(s.out, "sbomlic", version)
+		fmt.Fprintln(s.out, "sbomlic", reportVersion())
 		return exitOK
 	case "help", "--help", "-h":
 		usage(s.out)
@@ -84,7 +103,7 @@ Usage:
   sbomlic version                    print the version
 
 Paths given to check may be files or directories; directories are searched for
-*.json. Run "sbomlic <command> -h" for the flags each command accepts.
+*.json and *.spdx. Run "sbomlic <command> -h" for the flags each command accepts.
 `)
 }
 
@@ -247,7 +266,7 @@ func cmdCheck(s stream, args []string) int {
 		return exitUsage
 	}
 	if len(files) == 0 {
-		fmt.Fprintln(s.err, "sbomlic check: no JSON files found in the given paths")
+		fmt.Fprintln(s.err, "sbomlic check: no SBOM documents found in the given paths")
 		return exitUsage
 	}
 
@@ -352,9 +371,13 @@ var skippedDirs = map[string]bool{
 	"target":       true,
 }
 
-// expand turns a list of files and directories into the JSON files to check.
+// scanExtensions are the extensions collected when a directory is walked. Both
+// JSON dialects share .json; SPDX tag-value uses .spdx.
+var scanExtensions = map[string]bool{".json": true, ".spdx": true}
+
+// expand turns a list of files and directories into the documents to check.
 // An explicit file argument is kept whatever its extension, so that a SBOM named
-// without .json can still be checked.
+// without a conventional suffix can still be checked.
 func expand(args []string) ([]string, error) {
 	var out []string
 	for _, root := range args {
@@ -376,7 +399,7 @@ func expand(args []string) ([]string, error) {
 				}
 				return nil
 			}
-			if strings.EqualFold(filepath.Ext(path), ".json") {
+			if scanExtensions[strings.ToLower(filepath.Ext(path))] {
 				out = append(out, path)
 			}
 			return nil

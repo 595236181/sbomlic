@@ -315,6 +315,22 @@ func TestListCommand(t *testing.T) {
 	}
 }
 
+func TestReportVersion(t *testing.T) {
+	// A plain go build leaves the stamp at its default and records no module
+	// version, so the result must never be empty.
+	if got := reportVersion(); got == "" {
+		t.Error("reportVersion returned an empty string")
+	}
+
+	orig := version
+	defer func() { version = orig }()
+
+	version = "v9.9.9"
+	if got := reportVersion(); got != "v9.9.9" {
+		t.Errorf("reportVersion = %q, want the -ldflags stamp to take precedence", got)
+	}
+}
+
 func TestRunHelpAndVersion(t *testing.T) {
 	if code, out, _ := invoke("help"); code != exitOK || !strings.Contains(out, "Usage:") {
 		t.Errorf("help: exit = %d, output %q", code, out)
