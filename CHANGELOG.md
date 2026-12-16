@@ -16,6 +16,8 @@ command-line tool:
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
 ### Added
 
 - SPDX tag-value (`.spdx`) documents are read. `sbomlic check` now collects
@@ -76,5 +78,6 @@ command-line tool:
 - No licence compatibility analysis; sbomlic validates expressions, it does not
   reason about combining them.
 
-[Unreleased]: https://github.com/595236181/sbomlic/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/595236181/sbomlic/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/595236181/sbomlic/releases/tag/v0.2.0
 [0.1.0]: https://github.com/595236181/sbomlic/releases/tag/v0.1.0
