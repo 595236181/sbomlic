@@ -2,9 +2,9 @@
 
 Validate the SPDX licence declarations inside your SBOM.
 
-`sbomlic` reads CycloneDX JSON, SPDX JSON and SPDX tag-value documents, finds
-every place a licence is
-declared, and checks it against the SPDX License List. It answers the question a
+`sbomlic` reads CycloneDX JSON, SPDX JSON, SPDX tag-value and SPDX 3.0 JSON-LD
+documents, finds every place a licence is declared, and checks it against the
+SPDX License List. It answers the question a
 SBOM review actually asks: *are these licence fields real, current, and
 internally consistent?*
 
@@ -50,8 +50,9 @@ dependencies.
 
 ### Check SBOM documents
 
-Give it files or directories. Directories are searched for `*.json` and `*.spdx`,
-skipping `.git`, `node_modules`, `vendor`, `dist`, `build` and `target`.
+Give it files or directories. Directories are searched for `*.json`, `*.jsonld`
+and `*.spdx`, skipping `.git`, `node_modules`, `vendor`, `dist`, `build` and
+`target`.
 
 ```console
 $ sbomlic check ./sboms
@@ -70,6 +71,27 @@ testdata/spdx-2.3.spdx  spdx SPDX-2.3
            error: LicenseRef-NeverDeclared is used in the expression but not declared in a LicenseID tag in an ExtractedText section
   17 declarations: 12 clean, 0 info, 1 warning, 4 error
 ```
+
+SPDX 3.0 JSON-LD locates findings by graph element, and checks both the simple
+expression form and the expanded set form:
+
+```console
+$ sbomlic check --quiet testdata/spdx-3.0.1.jsonld
+testdata/spdx-3.0.1.jsonld  spdx SPDX-3.0.1
+  error    @graph[5].simplelicensing_licenseExpression = MITT OR Apache-2.0
+           error: unknown SPDX license identifier "MITT"
+  error    @graph[15].expandedlicensing_subjectAddition = MIT
+           error: unknown SPDX exception identifier "MIT"
+  warning  @graph[13].expandedlicensing_member[1] = https://example.org/doc#nowhere
+           warning: licence reference "https://example.org/doc#nowhere" does not resolve to any element in @graph
+  15 declarations: 8 clean, 0 info, 3 warning, 4 error
+```
+
+The second line is the point of that case: SPDX 3 writes licences and licence
+additions as the same `spdx.org/licenses` URI shape, so `subjectAddition` is
+checked against the Exceptions List rather than the licence list. Using `MIT`
+where an addition belongs is an error, and a real addition such as
+`Classpath-exception-2.0` passes.
 
 ### Validate a single expression
 
@@ -184,10 +206,11 @@ Only one of the two may be supplied; the other falls back to the embedded copy.
 Stated plainly, because a linter that hides its blind spots is worse than no
 linter:
 
-- **SPDX 3.0 is not supported.** Its JSON-LD shape organises licence data
-  differently; sbomlic reports such a document as unrecognised rather than
-  partially checking it.
 - **XML CycloneDX is not supported**, only JSON.
+- **SPDX 3.0 expanded licences are checked by identifier, not by structure.** The
+  `expandedlicensing_*` model has no expression string, so sbomlic validates the
+  licences and additions it references rather than reconstructing an expression
+  the document never contained.
 - **Tag-value sections are tracked positionally.** A `PackageLicenseConcluded` is
   attributed to the nearest preceding `PackageName`, as the specification orders
   each section. A hand-written file that puts licence tags before their
@@ -218,7 +241,7 @@ The generated file is committed, so builds and tests never touch the network.
 Several projects parse SPDX expressions or generate SBOMs. sbomlic is
 deliberately smaller than all of them: no dependencies, no network at run time,
 and one job — auditing the licence fields that generation tools leave behind. If
-you need XML, SPDX 3.0, or SBOM generation, this is not that tool.
+you need CycloneDX XML or SBOM generation, this is not that tool.
 
 ## Contributing
 

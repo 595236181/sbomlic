@@ -32,6 +32,22 @@ command-line tool:
   not just the `-ldflags` stamp, so installed binaries no longer all claim to be
   "dev".
 
+- SPDX 3.0 JSON-LD documents are read. Detection uses the `@graph` plus a 3.x
+  `specVersion` rather than the 2.x markers, so 2.3 documents keep their visitor.
+- Both SPDX 3 licensing models are covered: `simplelicensing_LicenseExpression`
+  is parsed as a real expression, and the `expandedlicensing_*` sets, operators and
+  custom licences are walked to validate the identifiers they reference.
+- In the expanded form, `expandedlicensing_subjectAddition` is checked against the
+  SPDX Exceptions List. Licences and additions share the same
+  `spdx.org/licenses/<id>` URI shape, so treating the addition position as a licence
+  rejected valid exceptions such as `Autoconf-exception-2.0`.
+- A custom identifier declared by a 3.0 document is accepted in the `WITH`
+  position. SPDX 2.x requires exceptions to come from the list; SPDX 3.0 lets a
+  document define its own additions, and its own examples rely on that.
+- Reference cycles in expanded sets are bounded, and an unresolvable member URI is
+  reported as a warning.
+- `sbomlic check` now also collects `*.jsonld` when walking a directory.
+
 ### Fixed
 
 - `go install github.com/595236181/sbomlic/cmd/sbomlic@v0.1.0` produced a binary
