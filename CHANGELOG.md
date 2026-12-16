@@ -16,6 +16,8 @@ command-line tool:
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-17
+
 ### Added
 
 - `sbomlic parse`, `validate`, `check`, `list` and `version` commands.
@@ -36,10 +38,6 @@ command-line tool:
 - SPDX tag-value, SPDX 3.0 JSON-LD and CycloneDX XML are not read.
 - No licence compatibility analysis; sbomlic validates expressions, it does not
   reason about combining them.
-
-## [0.1.0] - not yet released
-
-Initial public version.
 
 [Unreleased]: https://github.com/595236181/sbomlic/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/595236181/sbomlic/releases/tag/v0.1.0
