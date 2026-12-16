@@ -1,0 +1,19 @@
+# Build output
+/build/
+/dist/
+
+# Test and coverage artefacts
+*.test
+coverage
+coverage.out
+coverage.html
+
+# Editor and OS noise
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Local overrides
+.env
+*.local
